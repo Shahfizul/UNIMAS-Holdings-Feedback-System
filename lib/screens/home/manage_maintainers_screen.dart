@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../constants/maintainer_specializations.dart';
 import '../../models/user_model.dart';
 import '../../services/database_service.dart';
 import 'create_maintainer_screen.dart';
@@ -340,7 +341,6 @@ class _MaintainerListState extends State<_MaintainerList> {
     final nameCtrl = TextEditingController(text: staff.fullName);
     final phoneCtrl = TextEditingController(text: staff.contactNumber);
     String spec = staff.specialization ?? 'General';
-    final List<String> specs = ['General', 'Plumber', 'Electrician', 'Carpenter', 'IT/Network', 'Cleaner', 'Civil Works'];
 
     showDialog(
       context: context,
@@ -373,13 +373,13 @@ class _MaintainerListState extends State<_MaintainerList> {
                     ),
                     const SizedBox(height: 15),
                     DropdownButtonFormField<String>(
-                      value: specs.contains(spec) ? spec : 'General',
+                      value: maintainerSpecializations.contains(spec) ? spec : 'General',
                       decoration: InputDecoration(
                         labelText: "Specialization",
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                         prefixIcon: const Icon(Icons.work_outline),
                       ),
-                      items: specs.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                      items: maintainerSpecializations.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
                       onChanged: (val) => setState(() => spec = val!),
                     ),
                   ],
