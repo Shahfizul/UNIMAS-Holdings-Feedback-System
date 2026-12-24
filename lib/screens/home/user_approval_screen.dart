@@ -43,8 +43,22 @@ class UserApprovalScreen extends StatelessWidget {
 }
 
 // Consumes the provided user list and renders the UI
-class _PendingUserList extends StatelessWidget {
+class _PendingUserList extends StatefulWidget {
   const _PendingUserList();
+
+  @override
+  State<_PendingUserList> createState() => _PendingUserListState();
+}
+
+class _PendingUserListState extends State<_PendingUserList> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = ""; // Stores admin input for filtering
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,14 +83,70 @@ class _PendingUserList extends StatelessWidget {
       );
     }
 
-    // --- 2. LIST VIEW ---
-    // Renders a card for each pending user
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: users.length,
-      itemBuilder: (context, index) {
-        return _buildUserCard(context, users[index]);
-      },
+    // --- 2. CLIENT-SIDE SEARCH LOGIC (CR-03) ---
+    // Filters by partial name or ID/matric number only
+    final query = _searchQuery.trim().toLowerCase();
+    final filteredUsers = users.where((user) {
+      final name = user.fullName?.toLowerCase() ?? "";
+      final idNumber = user.idNumber?.toLowerCase() ?? "";
+      return name.contains(query) || idNumber.contains(query);
+    }).toList();
+
+    return Column(
+      children: [
+        // --- SEARCH BAR ---
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: TextField(
+            controller: _searchController,
+            decoration: InputDecoration(
+              hintText: "Search by name or ID/matric no...",
+              prefixIcon: const Icon(Icons.search, color: Colors.grey),
+              suffixIcon: _searchQuery.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.clear, color: Colors.grey),
+                      tooltip: "Clear search",
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = "");
+                      },
+                    ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(vertical: 0),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey.shade200),
+              ),
+            ),
+            onChanged: (val) => setState(() => _searchQuery = val),
+          ),
+        ),
+
+        // --- 3. LIST VIEW ---
+        // Renders a card for each matching pending user
+        Expanded(
+          child: filteredUsers.isEmpty
+              ? Center(
+                  child: Text(
+                    "No matching registrations.",
+                    style: TextStyle(color: Colors.grey[500], fontFamily: 'Poppins', fontSize: 16),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: filteredUsers.length,
+                  itemBuilder: (context, index) {
+                    return _buildUserCard(context, filteredUsers[index]);
+                  },
+                ),
+        ),
+      ],
     );
   }
 
