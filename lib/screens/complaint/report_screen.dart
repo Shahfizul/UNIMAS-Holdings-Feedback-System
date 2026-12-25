@@ -469,7 +469,7 @@ class _ReportScreenState extends State<ReportScreen> {
                         ),
                         onChanged: (val) => description = val,
                         validator: (val) =>
-                        val!.isEmpty ? 'Required' : null,
+                        val!.trim().isEmpty ? 'Required' : null,
                       ),
 
                       const SizedBox(height: 30),
