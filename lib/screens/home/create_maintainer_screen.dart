@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../constants/maintainer_specializations.dart';
 import '../../services/auth_service.dart';
 
 // Screen for Admins to register new Maintainer (Staff) accounts.
@@ -24,11 +25,6 @@ class _CreateMaintainerScreenState extends State<CreateMaintainerScreen> {
   // UI State
   bool _obscurePassword = true; // Toggles password visibility
   bool _isLoading = false;      // Shows spinner during registration
-
-  // Dropdown options for staff roles
-  final List<String> specializations = [
-    'General', 'Plumber', 'Electrician', 'Carpenter', 'IT/Network', 'Cleaner', 'Civil Works'
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +100,7 @@ class _CreateMaintainerScreenState extends State<CreateMaintainerScreen> {
                     DropdownButtonFormField<String>(
                       value: specialization,
                       decoration: _inputDecoration("Specialization", Icons.work_outline),
-                      items: specializations.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                      items: maintainerSpecializations.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
                       onChanged: (val) => setState(() => specialization = val.toString()),
                     ),
 
