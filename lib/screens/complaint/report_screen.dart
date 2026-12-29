@@ -468,6 +468,7 @@ class _ReportScreenState extends State<ReportScreen> {
                           ),
                         ),
                         onChanged: (val) => description = val,
+                        // Insert detail complaint description validation
                         validator: (val) =>
                         val!.trim().isEmpty ? 'Required' : null,
                       ),
